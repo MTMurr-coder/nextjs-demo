@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import {  useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import SearchBar from './SearchBar';
 import { Book, Author } from '@/lib/data';
+import { useSearchParams,useRouter } from 'next/navigation';
 
 interface BooksClientProps {
   initialBooks: Book[];
@@ -12,8 +13,23 @@ interface BooksClientProps {
 }
 
 export default function BooksClient({ initialBooks, authors }: BooksClientProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedGenre, setSelectedGenre] = useState<string>('all');
+  //const [searchQuery, setSearchQuery] = useState('');
+  //const [selectedGenre, setSelectedGenre] = useState<string>('all');
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const selectedGenre = searchParams.get('genre') || 'all';
+  const [searchQuery, setSearchQuery] = useMemo(() => {
+    return [searchParams.get('search') || '', (query: string) => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (query) {
+        params.set('search', query);
+      } else {
+        params.delete('search');
+      }
+      router.push(`/books?${params.toString()}`);
+    }];
+  }, [searchParams, router]);
+
 
   // Get unique genres
   const genres = useMemo(() => {
@@ -48,7 +64,16 @@ export default function BooksClient({ initialBooks, authors }: BooksClientProps)
           {genres.map((genre) => (
             <button
               key={genre}
-              onClick={() => setSelectedGenre(genre)}
+              //onClick={() => setSelectedGenre(genre)}
+              onClick={() => {
+                const params = new URLSearchParams(searchParams.toString());
+                if (genre === 'all') {
+                  params.delete('genre');
+                } else {
+                  params.set('genre', genre);
+                }
+                router.push(`/books?${params.toString()}`);
+              }}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                 selectedGenre === genre
                   ? 'bg-zinc-900 dark:bg-zinc-50 text-white dark:text-zinc-900'
