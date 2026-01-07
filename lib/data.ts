@@ -21,6 +21,12 @@ export interface Book {
   pages: number;
   isbn: string;
 }
+export interface Publisher {
+  id: number;
+  name: string;
+  country: string;
+  foundedYear: number;
+}
 
 export const authors: Author[] = [
   {
@@ -203,6 +209,27 @@ export const books: Book[] = [
   },
 ];
 
+export const publishers: Publisher[] = [
+  {
+    id: 1,
+    name: "Penguin Random House",
+    country: "United States",
+    foundedYear: 2013,
+  },
+  {
+    id: 2,
+    name: "HarperCollins",
+    country: "United States",
+    foundedYear: 1989,
+  },
+  {
+    id: 3,
+    name: "Simon & Schuster",
+    country: "United States",
+    foundedYear: 1924,
+  },
+];  
+
 // Helper functions
 export function getAuthorById(id: number): Author | undefined {
   return authors.find((author) => author.id === id);
@@ -222,4 +249,11 @@ export function getAllAuthors(): Author[] {
 
 export function getAllBooks(): Book[] {
   return books;
+}
+export function getAllPublishers(): Publisher[] {
+  return publishers;
+}
+
+export function getPublisherById(id: number): Publisher | undefined {
+  return publishers.find((publisher) => publisher.id === id);
 }
